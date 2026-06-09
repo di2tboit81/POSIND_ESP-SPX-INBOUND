@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SERAH TERIMA KANTONG ESP - POSIND</title>
+
+<link rel="icon" href="SPX-INBOUND.png">
+
+<!-- CSS -->
+<link rel="stylesheet" href="style.css">
+
+<!-- LIBRARY -->
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* INPUT LOGIN RATA TENGAH */
+#username,
+#password{
+    text-align:center;
+}
+
+/* PLACEHOLDER JUGA RATA TENGAH */
+#username::placeholder,
+#password::placeholder{
+    text-align:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- =========================
+     LOGIN CYBER OVERLAY
+========================= -->
+<div id="loginOverlay">
+
+    <div class="login-box">
+
+        <div class="login-logo">
+            <img src="POS.jpg" alt="logo">
+        </div>
+
+        <h1>LOGIN SYSTEM INBOUND</h1>
+        
+        <input type="text" id="username" placeholder="Masukkan Username">
+
+        <div class="password-group">
+            <input type="password" id="password" placeholder="Masukkan Password">
+            <button type="button" id="togglePassword">👁</button>
+        </div>
+
+        <button id="btnLogin" onclick="loginApp()">
+    LOGIN
+</button>
+
+<button id="btnLogout" onclick="window.location.href='https://di2tboit81.github.io/POSIND-ESP-INBOUND-SPX/'">
+    LOGOUT
+</button>
+
+        <div id="loginNotif"></div>
+
+    </div>
+
+</div>
+
+<!-- CYBER ALERT -->
+<div id="cyberAlert" class="cyber-alert">
+
+<div class="cyber-box">
+
+<div class="cyber-title">
+⚠️ PERINGATAN SISTEM
+</div>
+
+<div class="cyber-text">
+DATA KANTONG AKAN DIHAPUS PERMANEN
+<br><br>
+LANJUTKAN?
+</div>
+
+<div class="cyber-buttons">
+<button class="btn-ya" onclick="hapusConfirm()">YA HAPUS</button>
+<button class="btn-batal" onclick="tutupAlert()">BATAL</button>
+</div>
+
+</div>
+</div>
+
+<div class="cyber-lightning"></div>
+<div class="cyber-particles"></div>
+
+<div class="header">
+
+<a href="https://di2tboit81.github.io/POSIND-ESP-INBOUND-SPX/" id="btnKeluar">
+KELUAR
+</a>
+
+<div class="header-title">
+<img src="SPX-INBOUND.png" style="height:75px; margin-right:17px;">
+<div style="flex:1;"></div>
+
+SERAH TERIMA KONTONG RETUR<br>
+ESP ➜ POSIND
+</div>
+
+</div>
+
+<div class="container">
+
+<!-- FORM -->
+<div class="card">
+
+<label>Tanggal</label>
+<input type="date" id="tanggal">
+
+<label>Nama Penerima</label>
+<input type="text" id="penerima">
+
+<label>Nama Penyerah</label>
+<input type="text" id="penyerah">
+
+</div>
+
+<!-- INPUT -->
+<div class="card">
+
+<label>Input No Kantong</label>
+
+<input type="text"
+id="manualBarcode"
+placeholder="Scan / Ketik barcode lalu Enter">
+
+<button class="btn-orange" onclick="tambahManual()">
+
+</button>
+
+</div>
+
+<!-- SCANNER -->
+<div class="card">
+
+<div id="scanCounter">
+Total Scan Berhasil : 0
+</div>
+
+<div id="reader"></div>
+
+<div style="display:flex;gap:8px;margin-top:10px;">
+
+<button class="btn-success" onclick="startScanner()">
+START SCANNER
+</button>
+
+<button class="btn-danger" onclick="stopScanner()">
+STOP SCANNER
+</button>
+
+<button class="btn-primary" onclick="restartScanner()">
+RESTART SCANNER
+</button>
+
+</div>
+
+<button id="btnFlash"
+class="btn-primary"
+onclick="toggleFlash()">
+
+🔦 Flash ON
+
+</button>
+
+<div id="notif"></div>
+
+<div id="lastScan"></div>
+
+</div>
+
+<!-- DASHBOARD ADMIN -->
+
+<div id="adminDashboard" style="display:none">
+
+    <div class="dashboard-grid">
+
+        <div class="card-dashboard">
+            <h3>Total ESPBTM</h3>
+            <h1 id="totalESP">0</h1>
+        </div>
+
+        <div class="card-dashboard">
+            <h3>Total WIN29400</h3>
+            <h1 id="totalWIN">0</h1>
+        </div>
+
+        <div class="card-dashboard">
+            <h3>Sisa Belum Diproses</h3>
+            <h1 id="totalSisa">0</h1>
+        </div>
+
+       <div class="card-dashboard total-berat-card">
+           <h3>Total Berat</h3>
+           <h1 id="totalBerat">0 Kg</h1>
+       </div>
+
+    </div>
+
+</div>
+
+<!-- TABEL -->
+<div class="card">
+
+<table id="tabelData">
+
+<tr>
+<th>No</th>
+<th>Kantong</th>
+<th>Berat</th>
+<th>Edit</th>
+<th>Hapus</th>
+</tr>
+
+</table>
+
+<div class="total-box">
+Total: <span id="total">0</span>
+</div>
+
+</div>
+
+<!-- BUTTON -->
+<div class="card">
+
+<button id="btnHapusSemua"
+class="btn-danger"
+onclick="hapusSemua()">
+HAPUS SEMUA
+</button>
+
+<button class="btn-success" onclick="printPDF()">
+PRINT / SAVE PDF
+</button>
+
+<button class="btn-excel" onclick="exportExcel()">
+EXPORT EXCEL
+</button>
+
+<button
+id="btnInboundBerat"
+class="btn-success"
+onclick="exportExcelBerat()">
+INBOUND BERAT
+</button>
+
+</div>
+
+<!-- HISTORY -->
+<div class="card" style="text-align:center;">
+
+<label style="display:block; margin-bottom:10px; font-size:16px;">
+📂 PILIH HISTORY DATA (7 HARI)
+</label>
+
+<select id="historySelect"
+onchange="previewHistory()"
+class="history-dropdown"></select>
+
+<div id="previewBox" class="preview-box"></div>
+
+<button class="btn-load" onclick="loadDataHistory()">
+📥 Load Data
+</button>
+
+<button id="btnHapusHistory"
+class="btn-danger"
+onclick="hapusHistory()">
+🗑️ Hapus History
+</button>
+
+</div>
+
+<!-- TTD -->
+<div class="card">
+
+<h4>Tanda Tangan Penerima</h4>
+
+<canvas id="signature" width="300" height="150"></canvas>
+
+<button class="btn-primary" onclick="clearSignature()">
+Clear Tanda Tangan
+</button>
+
+</div>
+
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+
+<!-- CYBER ALERT HAPUS SEMUA -->
+<div id="cyberAlertAll" class="cyber-alert">
+  <div class="cyber-box">
+    <div class="cyber-title">⚠️ PERINGATAN SYSTEM</div>
+    <div class="cyber-text">
+      SEMUA DATA KANTONG AKAN DIHAPUS PERMANEN!<br><br>
+      Yakin ingin melanjutkan?
+    </div>
+    <div class="cyber-buttons">
+      <button class="btn-ya" onclick="hapusSemuaConfirm()">YA, HAPUS SEMUA</button>
+      <button class="btn-batal" onclick="tutupAlertAll()">BATAL</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🔐 CYBER PASSWORD ALERT -->
+<div id="passwordAlert" class="cyber-alert">
+  <div class="cyber-box">
+
+    <div class="cyber-title">🔐 AKSES TERBATAS</div>
+
+    <div class="cyber-text">
+      MASUKKAN PASSWORD UNTUK HAPUS HISTORY
+    </div>
+
+    <input type="password" id="inputPassword" placeholder="••••••••"
+    style="
+        width:100%;
+        padding:12px;
+        border-radius:10px;
+        border:2px solid #FF6A00;
+        background:black;
+        color:#00F5FF;
+        text-align:center;
+        font-weight:800;
+        letter-spacing:2px;
+        box-shadow:0 0 10px #FF6A00 inset;
+    ">
+
+    <div class="cyber-buttons">
+      <button class="btn-ya" onclick="cekPassword()">MASUK</button>
+      <button class="btn-batal" onclick="tutupPassword()">BATAL</button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- POPUP INPUT BERAT -->
+<div id="popupBerat" class="popup-berat">
+
+<div class="popup-berat-box">
+
+<h2>INPUT BERAT KANTONG</h2>
+
+<div id="popupBarcode"></div>
+
+<div class="input-berat-group">
+
+<input type="number"
+id="inputBerat"
+step="0.01"
+placeholder="0.00">
+
+<span>Kg</span>
+
+</div>
+
+<div class="popup-btn-group">
+
+<button class="btn-success"
+onclick="simpanBerat()">
+SIMPAN
+</button>
+
+<button class="btn-danger"
+onclick="tutupPopupBerat()">
+BATAL
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+</script>
+
+<div id="popupEdit" class="popup-edit">
+
+    <div class="popup-edit-box">
+
+        <div class="popup-edit-title">
+            ✏️ EDIT BERAT KANTONG
+        </div>
+
+        <div id="editBarcodeText"
+             class="popup-edit-barcode">
+        </div>
+
+        <div class="popup-edit-input-wrap">
+
+            <input
+                type="number"
+                id="editBeratInput"
+                step="0.01"
+                placeholder="0.00">
+
+            <span>Kg</span>
+
+        </div>
+
+        <div class="popup-edit-btn">
+
+            <button
+                class="btn-success"
+                onclick="simpanEditBerat()">
+                💾 SIMPAN
+            </button>
+
+            <button
+                class="btn-danger"
+                onclick="tutupEditPopup()">
+                ❌ BATAL
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JS -->
+<script src="script.js"></script>
+
+</body>
+
+
+
+</html>
